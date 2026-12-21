@@ -111,6 +111,11 @@ describe("buildToc — light lists", () => {
     expect(findAll(tm, "xref")).toHaveLength(1);
   });
 
+  it("writes a fractional cycle and flash length as they are (a slow blink needs A < 1)", () => {
+    const toc = buildToc([{ ...POINT_LIGHT, flashing: [0.6, 2, 0.25, 0] }]);
+    expect(toc).toContain("<[vector4_float32][flashing][0.6 2 0.25 0]>");
+  });
+
   it("sanitises a grammar-breaking ] in an airport-light type_name (defence in depth)", () => {
     const toc = buildToc([{ ...AIRPORT_LIGHT, typeName: "evil]name" }]);
     expect(toc).toContain("<[string8u][type_name][evil)name]>");

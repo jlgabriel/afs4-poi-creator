@@ -261,6 +261,9 @@ describe("zPlacedLight", () => {
   it("accepts a valid point light", () => {
     expect(zPlacedLight.safeParse(valid).success).toBe(true);
   });
+  it("accepts a fractional cycle and flash length", () => {
+    expect(zPlacedLight.safeParse({ ...valid, flashing: [0.6, 0, 0.5, 0] }).success).toBe(true);
+  });
   it("rejects a colour channel outside 0..1", () => {
     expect(zPlacedLight.safeParse({ ...valid, color: [2, 0, 0] }).success).toBe(false);
   });

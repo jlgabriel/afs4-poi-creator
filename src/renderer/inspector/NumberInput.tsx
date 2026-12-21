@@ -3,6 +3,7 @@
 // reverts. This keeps every keystroke out of the undo stack (one edit = one commit) and avoids the
 // store fighting the caret. Shared by the Inspector's lon/lat/direction and the HeightControl metres.
 import { useState } from "react";
+import { parseNumberDraft } from "./parseNumber";
 
 interface NumberInputProps {
   value: number;
@@ -19,7 +20,7 @@ export function NumberInput({ value, onCommit, format, id, ariaLabel, disabled }
 
   const commit = (): void => {
     if (draft === null) return;
-    const n = Number.parseFloat(draft);
+    const n = parseNumberDraft(draft);
     // isFinite (not just !isNaN): "1e999" parses to Infinity, which zLonLat rejects on the next open —
     // reject it here so the editor never commits a value its own loader can't read back.
     if (Number.isFinite(n) && n !== value) onCommit(n);

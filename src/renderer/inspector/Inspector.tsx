@@ -26,6 +26,8 @@ import { HeightControl } from "./HeightControl";
 import { HelipadFields } from "./HelipadFields";
 import { AirportDataFields } from "./AirportDataFields";
 import { NumberInput } from "./NumberInput";
+import { parseNumberDraft } from "./parseNumber";
+import { fmtNum } from "../../core/tm/tmEmit";
 import { ParkingFields } from "./ParkingFields";
 import { RunwayFields } from "./RunwayFields";
 import { AerotowFields, WinchFields } from "./GliderFields";
@@ -445,7 +447,10 @@ const sameColor = (a: Vec3, b: Vec3): boolean => a[0] === b[0] && a[1] === b[1] 
 /** Flash pattern [A B C D] editor (types.ts: A cycle · B sequence · C flash-length · D unused). The
  *  checkbox toggles steady↔flashing; when on, A/B/C are editable. Staggering B (sequence) across a row
  *  of point lights is how you build a "running light" sweep — the reason a raw [A B C D]
- *  editor beats a single on/off toggle. D stays as-is (unused, 0). */
+ *  editor beats a single on/off toggle. D stays as-is (unused, 0).
+ *  The field is a vector4_float32: A and C take fractions. The period is 6 s / A, so BIGGER A = FASTER
+ *  (1 → 6 s, 2 → 3 s, 0.6 → 10 s, i.e. six blinks a minute); the flash lasts period / C, so bigger C =
+ *  shorter flash. B is a whole-number order and is rounded on commit, so what it shows is what it stores. */
 function FlashingField({
   id,
   value,
@@ -457,13 +462,23 @@ function FlashingField({
   const on = value.some((n) => n > 0);
   const setPart = (i: 0 | 1 | 2, n: number): void => {
     const next: [number, number, number, number] = [value[0], value[1], value[2], value[3]];
-    next[i] = Math.max(0, n);
+    next[i] = Math.max(0, i === 1 ? Math.round(n) : n);
     store().setFlashing(id, next);
   };
-  const parts: Array<[0 | 1 | 2, string, string]> = [
-    [0, "Cycle", "A — cycle time (bigger = slower blink)"],
-    [1, "Sequence", "B — sequence / phase. Stagger 1, 2, 3… across lights for a running-light sweep."],
-    [2, "Length", "C — flash length"],
+  const parts: Array<[0 | 1 | 2, string, string, (n: number) => string]> = [
+    [
+      0,
+      "Cycle",
+      "A — blinks per 6 s: one blink every 6 s ÷ Cycle. Bigger = faster. 1 = every 6 s, 2 = every 3 s, 0.6 = every 10 s (six a minute).",
+      (n) => fmtNum(n, 3),
+    ],
+    [
+      1,
+      "Sequence",
+      "B — sequence / phase. Stagger 1, 2, 3… across lights for a running-light sweep.",
+      (n) => String(Math.round(n)),
+    ],
+    [2, "Length", "C — each flash lasts one cycle ÷ Length. Bigger = shorter flash. Decimals allowed.", (n) => fmtNum(n, 3)],
   ];
   return (
     <div className="pct-field pct-field-col">
@@ -479,14 +494,14 @@ function FlashingField({
       </label>
       {on && (
         <div className="pct-field pct-field-row">
-          {parts.map(([i, label, tip]) => (
+          {parts.map(([i, label, tip, format]) => (
             <label key={label} className="pct-field-col">
               <span className="pct-field-label" title={tip}>
                 {label}
               </span>
               <NumberInput
                 value={value[i]}
-                format={(n) => String(Math.round(n))}
+                format={format}
                 onCommit={(v) => setPart(i, v)}
                 ariaLabel={`Flash ${label}`}
               />
@@ -630,7 +645,7 @@ function BulkRotationField({
   const [draft, setDraft] = useState<string | null>(null);
   const commit = (): void => {
     if (draft !== null) {
-      const n = Number.parseFloat(draft);
+      const n = parseNumberDraft(draft);
       if (Number.isFinite(n)) onCommit(n);
     }
     setDraft(null);

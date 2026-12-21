@@ -476,8 +476,11 @@ wrong for a runway edge and right for a lit-up factory yard.
 
 ![Shot 21 — a runway end light in the Inspector: the fixture, Orientation °, red one way and green the other, and the visibility group](images/21_light_inspector.jpg)
 
-**Flashing** takes four numbers, of which three matter: *Cycle* (bigger = slower), *Sequence*
-(the phase), and *Length* (how long each flash lasts). Stagger *Sequence* 1, 2, 3, 4… across a row
+**Flashing** takes four numbers, of which three matter: *Cycle*, *Sequence* (the phase), and
+*Length*. The light blinks once every 6 seconds ÷ *Cycle*, so a bigger *Cycle* blinks **faster**:
+1 = every 6 s, 2 = every 3 s, and 0.6 = every 10 s, six times a minute. Each flash lasts one cycle ÷
+*Length*, so a bigger *Length* gives a shorter flash. *Cycle* and *Length* take decimals (`0.6` or
+`0,6`). Stagger *Sequence* 1, 2, 3, 4… across a row
 of point lights and you get a running-light sweep down the row — worth doing after **Space evenly**
 (section 5), since a sweep is only convincing if the gaps it crosses are equal.
 
